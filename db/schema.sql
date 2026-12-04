@@ -29,7 +29,9 @@ ALTER TABLE Restaurant
    ADD COLUMN Peak_Hours TIME[],
    ADD COLUMN IF NOT EXISTS Description TEXT,
    ADD COLUMN IF NOT EXISTS Search_Vector TSVECTOR
-    GENERATED ALWAYS AS (to_tsvector('english', COALESCE(Description, ''))) STORED;
+    GENERATED ALWAYS AS (to_tsvector('english', COALESCE(Description, ''))) STORED,
+   ADD COLUMN IF NOT EXISTS Review_count INTEGER NOT NULL DEFAULT 0,
+   ADD COLUMN IF NOT EXISTS Avg_rating NUMERIC(3,2);
 
 CREATE INDEX IF NOT EXISTS idx_restaurant_search_vector_gin
   ON Restaurant
@@ -49,6 +51,46 @@ CREATE TABLE Writes_and_Receives_Review (
     FOREIGN KEY (User_ID) REFERENCES Users ON DELETE CASCADE,
     FOREIGN KEY (Restaurant_ID) REFERENCES Restaurant ON DELETE CASCADE
 );
+
+CREATE OR REPLACE FUNCTION update_restaurant_review_stats()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP IN ('INSERT', 'UPDATE') THEN
+        UPDATE Restaurant R
+        SET Review_count = stats.cnt,
+            Avg_rating   = stats.avg_r
+        FROM (
+            SELECT COUNT(*)::INTEGER AS cnt,
+                   ROUND(AVG(Rating), 2)::NUMERIC(3,2) AS avg_r
+            FROM Writes_and_Receives_Review
+            WHERE Restaurant_ID = NEW.Restaurant_ID
+        ) AS stats
+        WHERE R.Restaurant_ID = NEW.Restaurant_ID;
+    END IF;
+
+    IF TG_OP = 'DELETE'
+       OR (TG_OP = 'UPDATE' AND OLD.Restaurant_ID IS DISTINCT FROM NEW.Restaurant_ID) THEN
+        UPDATE Restaurant R
+        SET Review_count = stats.cnt,
+            Avg_rating   = stats.avg_r
+        FROM (
+            SELECT COUNT(*)::INTEGER AS cnt,
+                   ROUND(AVG(Rating), 2)::NUMERIC(3,2) AS avg_r
+            FROM Writes_and_Receives_Review
+            WHERE Restaurant_ID = OLD.Restaurant_ID
+        ) AS stats
+        WHERE R.Restaurant_ID = OLD.Restaurant_ID;
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_update_restaurant_review_stats ON Writes_and_Receives_Review;
+CREATE TRIGGER trg_update_restaurant_review_stats
+AFTER INSERT OR UPDATE OR DELETE ON Writes_and_Receives_Review
+FOR EACH ROW
+EXECUTE FUNCTION update_restaurant_review_stats();
 
 -- Favorites is many-to-many, so it gets its own table.
 CREATE TABLE Favorites (
