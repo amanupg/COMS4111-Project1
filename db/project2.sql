@@ -7,7 +7,7 @@
 
 -- ---------------------------------------------------------------------------
 -- 1. TEXT: Restaurant.Description (paragraph of text) + tsvector column + GIN index
---    (Aman: ALTER TABLE, generated/maintained tsvector column, CREATE INDEX ... USING GIN)
+--    (Grace: ALTER TABLE, generated/maintained tsvector column, CREATE INDEX ... USING GIN)
 -- ---------------------------------------------------------------------------
 
 
@@ -15,7 +15,7 @@
 -- 2. ARRAY: Restaurant.Peak_hours TIME[]  (start times of one-hour peak windows, e.g.
 --    '{12:00,13:00,19:00,20:00,21:00}'; each must be on the hour and inside the
 --    restaurant's opening hours; overnight restaurants may include 00:00, 01:00, ...)
---    (Aman: ALTER TABLE ... ADD Peak_hours TIME[]; queries match a booking with
+--    (Grace: ALTER TABLE ... ADD Peak_hours TIME[]; queries match a booking with
 --     date_trunc('hour', Res_Time) = ANY(Peak_hours), since bookings are not always on the hour)
 
 -- ---------------------------------------------------------------------------
