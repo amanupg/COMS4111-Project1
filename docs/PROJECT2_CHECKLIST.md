@@ -1,14 +1,14 @@
 # Project 2 checklist (due Mon Dec 7, 5 p.m. ET, Gradescope, one README file, once per team)
 
 Plan (decided): TEXT = Restaurant.Description + tsvector + GIN index;
-ARRAY = Restaurant.Peak_hours INTEGER[]; TRIGGER = reviews insert/update/delete keep
+ARRAY = Restaurant.Peak_hours TIME[] (start of each one-hour peak window, on the hour); TRIGGER = reviews insert/update/delete keep
 Restaurant.Review_count and Restaurant.Avg_rating current.
 README must justify the trigger honestly: the app already computes AVG live, so the cached
 columns are a denormalization for speed (no per-search aggregate over all reviews), kept
 correct automatically no matter how a review is written.
 
 ## Who does what
-- Grace: data (50 Descriptions, 50 Peak_hours arrays inside each restaurant's opening hours).
+- Grace: data (50 Descriptions, 50 Peak_hours arrays of on-the-hour times inside each restaurant's opening hours).
 - Aman: the SQL for the three items in `db/project2.sql`.
 - Both: the 2 queries, README sections, final submit + Add Group Member.
 - Claude: local copy (`scripts/p2_db.sh`), reviews/tests what you write, class-DB apply script, README check.
