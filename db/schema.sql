@@ -25,6 +25,15 @@ CREATE TABLE Restaurant (
     CHECK (Min_price <= Max_price),
     CHECK (Open_time <> Close_time)
 );
+ALTER TABLE Restaurant
+   ADD COLUMN Peak_Hours INTEGER[],
+   ADD COLUMN IF NOT EXISTS Description TEXT,
+   ADD COLUMN IF NOT EXISTS Search_Vector TSVECTOR
+    GENERATED ALWAYS AS (to_tsvector('english', COALESCE(Description, ''))) STORED;
+
+CREATE INDEX IF NOT EXISTS idx_restaurant_search_vector_gin
+  ON Restaurant
+  USING GIN (Search_Vector);
 
 -- Review is a weak entity of both User and Restaurant; Writes and Receives
 -- are folded into this table.
