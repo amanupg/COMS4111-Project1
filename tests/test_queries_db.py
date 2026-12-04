@@ -196,8 +196,15 @@ class WriteSideTests(DatabaseTestCase):
 
     # -- add_review --------------------------------------------------------
     def test_review_needs_a_completed_reservation(self):
+        # Pick a user and restaurant with no reservation at all, so the result does not
+        # depend on today's date (past 'booked' reservations become 'completed').
+        user_id, restaurant_id = self.conn.execute(text("""
+            SELECT U.User_ID, R.Restaurant_ID FROM Users U CROSS JOIN Restaurant R
+            WHERE NOT EXISTS (SELECT 1 FROM Reservation V
+                              WHERE V.User_ID = U.User_ID AND V.Restaurant_ID = R.Restaurant_ID)
+            ORDER BY U.User_ID, R.Restaurant_ID LIMIT 1""")).one()
         with self.assertRaises(queries.BookingError) as ctx:
-            queries.add_review(self.conn, 2, 101, 5, "Never been")
+            queries.add_review(self.conn, user_id, restaurant_id, 5, "Never been")
         self.assertIn("completed reservation", str(ctx.exception))
 
     def test_review_once_per_restaurant(self):
