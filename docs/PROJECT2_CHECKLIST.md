@@ -8,8 +8,8 @@ columns are a denormalization for speed (no per-search aggregate over all review
 correct automatically no matter how a review is written.
 
 ## Who does what
-- Grace: data (50 Descriptions, 50 Peak_hours arrays of on-the-hour times inside each restaurant's opening hours).
-- Aman: the SQL for the three items in `db/project2.sql`.
+- Grace: data (50 Descriptions, 50 Peak_hours arrays of on-the-hour times inside each restaurant's opening hours) + SQL schema edits for description and peak hour. 
+- Aman: the SQL for the trigger in `db/project2.sql`.
 - Both: the 2 queries, README sections, final submit + Add Group Member.
 - Claude: local copy (`scripts/p2_db.sh`), reviews/tests what you write, class-DB apply script, README check.
 
