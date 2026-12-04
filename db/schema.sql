@@ -26,7 +26,7 @@ CREATE TABLE Restaurant (
     CHECK (Open_time <> Close_time)
 );
 ALTER TABLE Restaurant
-   ADD COLUMN Peak_Hours INTEGER[],
+   ADD COLUMN Peak_Hours TIME[],
    ADD COLUMN IF NOT EXISTS Description TEXT,
    ADD COLUMN IF NOT EXISTS Search_Vector TSVECTOR
     GENERATED ALWAYS AS (to_tsvector('english', COALESCE(Description, ''))) STORED;
