@@ -139,7 +139,7 @@ LIMIT 10;
 ```
 
 **Query 2: bookings made during a restaurant's peak hours.**
-For every restaurant, counts the active (non-cancelled) reservations whose start time falls inside one of the restaurant's peak windows, by comparing the hour of the booking with the elements of the `Peak_Hours` array. It also shows the first peak start (`Peak_Hours[1]`) and the stored review stats, so we can see whether the most in-demand restaurants are also well rated.
+For every restaurant (with at least one active peak-hour booking), counts the active (non-cancelled) reservations whose start time falls inside one of the restaurant's peak windows, by comparing the hour of the booking with the elements of the `Peak_Hours` array. It also shows the first peak start (`Peak_Hours[1]`) and the stored review stats, so we can see whether the most in-demand restaurants are also well rated.
 ```sql
 SELECT R.Restaurant_ID, R.Name, R.Peak_Hours[1] AS first_peak_start,
        COUNT(*) AS peak_bookings, R.Review_count, R.Avg_rating
